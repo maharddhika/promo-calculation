@@ -1,0 +1,219 @@
+{
+  "invoice_id": "INV-ROOT-02",
+  "currency": "IDR",
+  "evaluation_mode_global": "sequential",
+  "campaign_results": [
+    {
+      "campaign_id": "WEEKEND-SALE",
+      "campaign_mode": "sequential",
+      "promos": [
+        {
+          "promo_id": "WEEKEND-10PCT",
+          "type": "percent_off",
+          "result": {
+            "total_discount": 30000,
+            "per_item": [
+              {
+                "sku": "SKU-A",
+                "qty": 2,
+                "unit_price": 80000,
+                "bps": 1000,
+                "disc_per_unit": 8000,
+                "line_discount": 16000,
+                "line_discount_scaled": 14118
+              },
+              {
+                "sku": "SKU-B",
+                "qty": 3,
+                "unit_price": 50000,
+                "bps": 1000,
+                "disc_per_unit": 5000,
+                "line_discount": 15000,
+                "line_discount_scaled": 13235
+              },
+              {
+                "sku": "SKU-C",
+                "qty": 1,
+                "unit_price": 30000,
+                "bps": 1000,
+                "disc_per_unit": 3000,
+                "line_discount": 3000,
+                "line_discount_scaled": 2647
+              }
+            ],
+            "meta": {
+              "bps": 1000,
+              "rounding": "nearest",
+              "cap_per_item": null,
+              "cap_total": 30000,
+              "scaled": true
+            }
+          }
+        },
+        {
+          "promo_id": "WEEKEND-5000",
+          "type": "amount_off",
+          "result": {
+            "total_discount": 5000,
+            "per_item": [
+              {
+                "sku": "SKU-A",
+                "qty": 2,
+                "unit_price": 80000,
+                "amount_per_unit": 5000,
+                "line_subtotal": 160000,
+                "line_discount": 10000,
+                "line_discount_scaled": 1667
+              },
+              {
+                "sku": "SKU-B",
+                "qty": 3,
+                "unit_price": 50000,
+                "amount_per_unit": 5000,
+                "line_subtotal": 150000,
+                "line_discount": 15000,
+                "line_discount_scaled": 2500
+              },
+              {
+                "sku": "SKU-C",
+                "qty": 1,
+                "unit_price": 30000,
+                "amount_per_unit": 5000,
+                "line_subtotal": 30000,
+                "line_discount": 5000,
+                "line_discount_scaled": 833
+              }
+            ],
+            "meta": {
+              "amount": 5000,
+              "cap_per_item": null,
+              "cap_total": 5000,
+              "allow_over_discount": false,
+              "scaled": true
+            }
+          }
+        }
+      ],
+      "final_items": [
+        {
+          "sku": "SKU-A",
+          "unit_price": 80000,
+          "qty": 2,
+          "category": "FOOD",
+          "discount": 15785
+        },
+        {
+          "sku": "SKU-B",
+          "unit_price": 50000,
+          "qty": 3,
+          "category": "FOOD",
+          "discount": 15735
+        },
+        {
+          "sku": "SKU-C",
+          "unit_price": 30000,
+          "qty": 1,
+          "category": "DAIRY",
+          "discount": 3480
+        }
+      ]
+    },
+    {
+      "campaign_id": "SUSU-OKT",
+      "campaign_mode": "best_of",
+      "promos": [
+        {
+          "promo_id": "SUSU-FLAT-15000",
+          "type": "amount_off",
+          "result": {
+            "total_discount": 90000,
+            "per_item": [
+              {
+                "sku": "SKU-A",
+                "qty": 2,
+                "unit_price": 80000,
+                "amount_per_unit": 15000,
+                "line_subtotal": 160000,
+                "line_discount": 30000
+              },
+              {
+                "sku": "SKU-B",
+                "qty": 3,
+                "unit_price": 50000,
+                "amount_per_unit": 15000,
+                "line_subtotal": 150000,
+                "line_discount": 45000
+              },
+              {
+                "sku": "SKU-C",
+                "qty": 1,
+                "unit_price": 30000,
+                "amount_per_unit": 15000,
+                "line_subtotal": 30000,
+                "line_discount": 15000
+              }
+            ],
+            "meta": {
+              "amount": 15000,
+              "cap_per_item": null,
+              "cap_total": null,
+              "allow_over_discount": false,
+              "scaled": false
+            }
+          }
+        }
+      ],
+      "final_items": [
+        {
+          "sku": "SKU-A",
+          "unit_price": 80000,
+          "qty": 2,
+          "category": "FOOD",
+          "discount": 45785
+        },
+        {
+          "sku": "SKU-B",
+          "unit_price": 50000,
+          "qty": 3,
+          "category": "FOOD",
+          "discount": 60735
+        },
+        {
+          "sku": "SKU-C",
+          "unit_price": 30000,
+          "qty": 1,
+          "category": "DAIRY",
+          "discount": 18480
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "gross_amount": 340000,
+    "total_discount": 125000,
+    "net_amount": 215000
+  },
+  "final_items": [
+    {
+      "sku": "SKU-A",
+      "unit_price": 80000,
+      "qty": 2,
+      "category": "FOOD",
+      "discount": 45785
+    },
+    {
+      "sku": "SKU-B",
+      "unit_price": 50000,
+      "qty": 3,
+      "category": "FOOD",
+      "discount": 60735
+    },
+    {
+      "sku": "SKU-C",
+      "unit_price": 30000,
+      "qty": 1,
+      "category": "DAIRY",
+      "discount": 18480
+    }
+  ]
+}

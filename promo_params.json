@@ -1,0 +1,30 @@
+{
+  "evaluation_mode": "sequential",
+  "campaigns": [
+    
+    {
+      "id": "BOGO",
+      "mode": "sequential",
+      "mechanisms": [
+        {
+          "id": "BUY2_GET1B_FREE",
+          "type": "buy_x_get_y",
+          "eligibility": {
+            "skus": [
+              "1011201070010",
+              "1011301070010"
+            ]
+          },
+          "params": {
+            "trigger_sku": "1011201070010",
+            "trigger_qty": 2,
+            "reward_sku": "1011301070010",
+            "reward_qty": 1,
+            "reward_type": "free",
+            "auto_add_reward": true
+          }
+        }
+      ]
+    }
+  ]
+}
