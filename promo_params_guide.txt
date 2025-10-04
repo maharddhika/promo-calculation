@@ -1,153 +1,161 @@
-Struktur tingkat atas
-    {
-    "evaluation_mode": "sequential",   // default cara eksekusi antar-campaign
-    "promotions": [ /* daftar promo */ ]
-    }
-- evaluation_mode (opsional): sequential atau best_of (parallel alias best_of). Ini adalah default untuk campaign yang tidak menetapkan campaign_mode sendiri.
-- promotions: array berisi objek promo. Masing-masing promo merepresentasikan satu mekanisme dan (opsional) ditetapkan ke campaign tertentu.
-
-Struktur satu objek promo
-    {
-    "id": "STRING_UNIK",
-    "type": "percent_off" | "amount_off" | "nth_percent_off" | "nth_item_fixed_price" |
-            "mix_match_cheapest_free" | "mix_match_cheapest_percent" |
-            "any_n_for_fixed_price" | "fixed_bundle_price",
-
-    "campaign_id": "ID_CAMPAIGN",        // opsional; jika tak ada, dianggap campaign sendiri
-    "campaign_mode": "sequential" | "best_of", // opsional; override evaluation_mode untuk campaign ini
-
-    "priority": 10,                      // opsional; angka kecil = lebih prioritas (dipakai saat sequential di dalam campaign)
-    "allow_with": ["ID_LAIN", "amount_off"], // opsional; whitelist gabungan (id atau type)
-    "block_with": ["ID_X", "percent_off"],   // opsional; blacklist gabungan (id atau type)
-
-    "eligibility": {                     // opsional; filter item/basket di level engine
-        "skus": ["SKU-A", "SKU-B"],
-        "categories": ["FOOD", "DAIRY"],
-        "mode": "or",                      // "or" (default) atau "and" saat skus+categories bersama
-        "min_basket": 100000,              // minimal belanja (IDR)
-        "min_basket_scope": "basket"       // "basket" (default) atau "eligible_only"
-    },
-
-    "params": { /* parameter khusus sesuai type */ }
-    }
-Catatan:
-- Grouping campaign: engine mengelompokkan promo berdasarkan campaign_id.
-- campaign_mode mengatur cara eksekusi di dalam satu campaign:
-    - sequential: semua mekanisme dijalankan berurutan (diskon ditumpuk).
-    - best_of/parallel: semua mekanisme dihitung terhadap harga yang sama; dipilih satu dengan diskon terbesar.
-- Prioritas: saat campaign_mode = sequential, promo diurutkan berdasarkan priority (angka kecil dieksekusi dulu), kemudian urutan dalam file.
-- Compat rules:
-    - block_with > allow_with (block menang).
-    - Nilai boleh berupa id promo atau type (mis. "percent_off").
-
-params per mekanisme (ringkas)
 1. percent_off
-    "params": {
-        "bps": 1500,                // basis points (15% = 1500)
-        "rounding": "nearest",      // "nearest" | "down" | "up"
-        "cap_per_item": null,       // batas diskon per line (opsional)
-        "cap_total": 30000          // batas total diskon (opsional, scaling proporsional)
-        }
-2. amount_off
-    "params": {
-        "amount": 5000,             // potongan flat (IDR)
-        "cap_per_item": null,       // opsional
-        "cap_total": 5000,          // opsional
-        "allow_over_discount": false // opsional; jika true, boleh melebihi subtotal line (umumnya false)
-        }
-3. nth_percent_off
-    "params": {
-        "n": 2,                     // setiap ke-n unit mendapat diskon
-        "bps": 5000,                // 50%
-        "rounding": "down",
-        "cap_total": null
-        }
-4. nth_item_fixed_price
-    "params": {
-        "n": 2,                     // setiap item ke-2 harganya...
-        "fixed_price": 1000,        // ...dipatok ke harga ini (IDR)
-        "cap_per_item": 100000,     // opsional
-        "cap_total": 150000         // opsional
-        }
-5. mix_match_cheapest_free
-    "params": {
-        "n": 3,                     // tiap grup 3 item
-        "cap_total": null,          // opsional
-        "max_groups": null          // opsional: batasi jumlah grup yang diproses
-        // catatan: pemilihan termurah per grup ditangani library
-        }
-6. mix_match_cheapest_percent
-    "params": {
-        "n": 3,
-        "bps": 5000,                // diskon % untuk item termurah di setiap grup
-        "rounding": "nearest",
-        "cap_total": null,
-        "max_groups": null
-        }
-7. any_n_for_fixed_price
-    "params": {
-        "n": 3,                     // beli 3 item apapun...
-        "fixed_price": 100000,      // ...totalnya jadi harga ini
-        "cap_total": null
-        // diskon dialokasikan proporsional ke line oleh library
-        }
-8. fixed_bundle_price
-    "params": {
-        "bundles": [
-            {
-            "name": "BUNDLE-A",
-            "components": [["SKU-A", 1], ["SKU-B", 2]], // sku & qty yang wajib ada
-            "fixed_price": 120000
-            }
-        ],
-        "cap_total": null           // opsional
-        }
-Walau beberapa mekanisme punya field seperti eligible_skus di library, direkomendasikan memakai eligibility di level engine (lebih seragam); biarkan params fokus ke logika diskon murni.
-
-Contoh promo_params.json lengkap (2 campaign)
+Deskripsi singkat: Diskon persen untuk setiap baris item; dukung pembulatan & cap per item / total.
 {
-  "evaluation_mode": "sequential",
-  "promotions": [
-    // Campaign 1: stacking
-    {
-      "id": "WEEKEND-10PCT",
-      "campaign_id": "WEEKEND-SALE",
-      "campaign_mode": "sequential",
-      "type": "percent_off",
-      "priority": 10,
-      "eligibility": { "categories": ["FOOD"], "min_basket": 100000, "mode": "or" },
-      "params": { "bps": 1000, "rounding": "nearest", "cap_total": 30000 },
-      "allow_with": ["WEEKEND-5000", "amount_off"]
-    },
-    {
-      "id": "WEEKEND-5000",
-      "campaign_id": "WEEKEND-SALE",
-      "campaign_mode": "sequential",
-      "type": "amount_off",
-      "priority": 20,
-      "eligibility": { "categories": ["FOOD"], "min_basket": 100000 },
-      "params": { "amount": 5000, "cap_total": 5000 }
-    },
-
-    // Campaign 2: best_of (pilih salah satu)
-    {
-      "id": "SUSU-20PCT",
-      "campaign_id": "SUSU-OKT",
-      "campaign_mode": "best_of",
-      "type": "percent_off",
-      "priority": 50,
-      "eligibility": { "categories": ["DAIRY"], "min_basket": 20000 },
-      "params": { "bps": 2000, "rounding": "down" },
-      "block_with": ["SUSU-FLAT-15000"]
-    },
-    {
-      "id": "SUSU-FLAT-15000",
-      "campaign_id": "SUSU-OKT",
-      "campaign_mode": "best_of",
-      "type": "amount_off",
-      "priority": 40,
-      "eligibility": { "categories": ["DAIRY"], "min_basket": 20000 },
-      "params": { "amount": 15000 }
-    }
-  ]
+  "type": "percent_off",
+  "params": {
+    "bps": 1500,
+    "rounding": "nearest",
+    "cap_per_item": null,
+    "cap_total": null
+  }
 }
+
+--> bps: basis points (1500 = 15.00%).
+--> rounding: "nearest" | "floor" | "ceil"
+--> cap_per_item: maksimum diskon per baris (integer / null).
+--> cap_total: maksimum diskon total (integer / null).
+
+2. amount_off
+Deskripsi singkat: Potongan nominal per unit; bisa batasi per item / total; cegah over-discount.
+{
+  "type": "amount_off",
+  "params": {
+    "amount": 1500,
+    "cap_per_item": null,
+    "cap_total": null,
+    "allow_over_discount": false
+  }
+}
+--> amount: potongan per unit.
+--> allow_over_discount: jika false, potongan per baris tidak melebihi subtotal baris.
+--> cap_per_item, cap_total: opsional.
+
+3. nth_percent_off
+Deskripsi singkat: Setiap blok n unit, 1 unit dapat diskon bps.
+{
+  "type": "nth_percent_off",
+  "params": {
+    "n": 2,
+    "bps": 5000,
+    "rounding": "nearest",
+    "cap_per_item": null,
+    "cap_total": null
+  }
+}
+--> n ≥ 1; contoh “2nd at 50%” → n=2, bps=5000.
+--> rounding, cap_per_item, cap_total: opsional.
+
+4. nth_item_fixed_price
+Deskripsi singkat: Setiap blok n unit, 1 unit berharga fixed_price.
+{
+  "type": "nth_item_fixed_price",
+  "params": {
+    "n": 2,
+    "fixed_price": 1000,
+    "cap_per_item": null,
+    "cap_total": null
+  }
+}
+
+5. buy_x_get_y
+Deskripsi singkat: Beli X (SKU/qty) dapat Y (SKU/qty) dengan tipe reward: free/percent/amount.
+Mendukung kelipatan, cap_total, dan perilaku saat reward tidak ada di invoice (auto-add atau kredit).
+{
+  "type": "buy_x_get_y",
+  "params": {
+    "trigger_sku": "A",
+    "trigger_qty": 2,
+    "reward_sku": "B",
+    "reward_qty": 1,
+    "reward_type": "free",               // "free" | "percent" | "amount"
+    "bps": null,                         // wajib jika reward_type="percent"
+    "amount": null,                      // wajib jika reward_type="amount"
+    "rounding": "nearest",
+    "max_groups": null,                  // batasi kelipatan
+    "cap_total": null,
+
+    "auto_add_reward": false,            // hanya utk reward_type="free"
+    "reward_as_credit_if_missing": false,
+    "reward_price": null                 // dibutuhkan untuk kredit saat reward hilang
+  }
+}
+--> Kelipatan: groups = floor(total_trigger/trigger_qty) → desired_reward = groups*reward_qty.
+--> reward_type="free"|"percent"|"amount"; jika "percent" perlu bps, jika "amount" perlu amount.
+--> Jika reward kurang/hilang:
+--> auto_add_reward=true → tambahkan baris reward harga 0 (khusus free).
+--> reward_as_credit_if_missing=true → konversi jadi basket credit (butuh reward_price dan parameter terkait).
+--> cap_total melakukan scaling proporsional jika terlampaui.
+
+6. any_n_for_fixed_price
+Deskripsi singkat: Ambil bebas n unit (dari daftar SKU eligible), total harganya menjadi fixed_price per grup.
+{
+  "type": "any_n_for_fixed_price",
+  "params": {
+    "n": 3,
+    "fixed_price": 25000,
+    "eligible_skus": ["A","B","C"],
+    "cap_total": null,
+    "max_groups": null
+  }
+}
+--> Unit diurutkan dari harga tertinggi untuk memaksimalkan manfaat; diskon dialokasikan proporsional per baris.
+--> eligible_skus: jika null, semua SKU ikut; jika list, hanya SKU tersebut.
+--> cap_total, max_groups: opsional.
+
+7. mix_match_cheapest_free
+Deskripsi singkat: Setiap grup n unit eligible, unit termurah gratis.
+{
+  "type": "mix_match_cheapest_free",
+  "params": {
+    "n": 2,
+    "eligible_skus": ["A","B","C"],
+    "cap_total": null,
+    "max_groups": null
+  }
+}
+--> n ≥ 2; pemilihan unit diurutkan desc; tiap grup, harga termurah jadi diskon penuh; dukung cap & max_groups.
+
+8. mix_match_cheapest_percent
+Deskripsi singkat: Setiap grup n unit eligible, unit termurah mendapat diskon bps.
+{
+  "type": "mix_match_cheapest_percent",
+  "params": {
+    "n": 3,
+    "bps": 3000,
+    "eligible_skus": ["A","B","C"],
+    "cap_total": null,
+    "max_groups": null,
+    "rounding": "nearest"
+  }
+}
+--> Diskon per grup = round(cheapest_price * bps/10000) dan dialokasikan penuh ke baris unit termurah.
+--> Dukung rounding, cap_total, max_groups.
+
+9. fixed_bundle_price
+Deskripsi singkat: Harga tetap untuk paket berisi beberapa komponen SKU+qty; diskon dialokasikan proporsional.
+{
+  "type": "fixed_bundle_price",
+  "params": {
+    "bundles": [
+      {
+        "name": "Paket A+B",
+        "components": [
+          { "sku": "A", "qty": 1 },
+          { "sku": "B", "qty": 1 }
+        ],
+        "fixed_price": 12000
+      }
+    ],
+    "cap_total": null,
+    "max_bundles_per_def": null
+  }
+}
+--> Setiap BundleDef memiliki name, daftar components (sku & required_qty), dan fixed_price.
+--> Engine menghitung berapa bundle yang bisa terbentuk dari stok invoice, lalu alokasikan diskon proporsional per komponen; mendukung cap_total & max_bundles_per_def.
+
+
+Tips Validasi & Satuan
+
+Persentase: bps (10000 = 100%).
+null = parameter tidak diaktifkan.
+Untuk mekanisme dengan eligible_skus, pastikan SKU di invoice sesuai agar ikut perhitungan.

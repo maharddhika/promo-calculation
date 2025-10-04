@@ -12,6 +12,9 @@ from enginelibrary.mix_match_cheapest_percent import LineItem as L_MMP, apply_mi
 from enginelibrary.any_n_for_fixed_price import LineItem as L_AN, apply_any_n_for_fixed_price
 from enginelibrary.fixed_bundle_price import LineItem as L_FB, BundleDef, apply_fixed_bundle_price
 from enginelibrary.buy_x_get_y import LineItem as L_BXGY, apply_buy_x_get_y
+from enginelibrary.pwp import LineItem as L_PWP, apply_pwp
+from enginelibrary.mix_match_buy_n_get_m_free import LineItem as L_BNGMF, apply_buy_n_get_m_free
+
 
 # -------- config normalizer (campaigns[] -> promotions[]) --------
 def _merge_elig(parent: Optional[Dict[str, Any]], child: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -81,6 +84,17 @@ def _apply_one_promo(inv_items: List[Dict[str, Any]], promo: Dict[str, Any]):
         return apply_any_n_for_fixed_price(_make_lineitems(inv_items, L_AN), **params)
     if ptype == "buy_x_get_y":
         return apply_buy_x_get_y(_make_lineitems(inv_items, L_BXGY), **params)
+    if ptype == "pwp":
+        return apply_pwp(_make_lineitems(inv_items, L_PWP), **params)
+    if ptype == "buy_n_get_m_free":  # Mix & Match, cheapest
+        return apply_buy_n_get_m_free(
+        _make_lineitems(inv_items, L_BNGMF),
+        n=int(params["n"]),
+        m=int(params["m"]),
+        eligible_skus=params.get("eligible_skus"),
+        cap_total=params.get("cap_total"),
+        max_groups=params.get("max_groups"),
+    )
     if ptype == "fixed_bundle_price":
         lis = _make_lineitems(inv_items, L_FB)
         bundles = [
